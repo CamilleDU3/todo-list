@@ -19,11 +19,11 @@ export class TodoItemComponent {
 
   get color() {
     switch (this.item.priority) {
-      case 1:
+      case 'LOW':
         return 'green';
-      case 2:
+      case 'MEDIUM':
         return 'yellow';
-      case 3:
+      case 'HIGH':
         return 'red';
     }
   }

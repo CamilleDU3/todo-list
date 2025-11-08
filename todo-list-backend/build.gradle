@@ -17,4 +17,8 @@ dependencies {
     api group: 'org.springframework.boot', name: 'spring-boot-starter-web', version: springBootVersion
     runtimeOnly 'com.h2database:h2'
     testImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-test', version: springBootVersion
+    
+    //Lombok
+    compileOnly 'org.projectlombok:lombok:1.18.32'
+    annotationProcessor 'org.projectlombok:lombok:1.18.32'
 }
