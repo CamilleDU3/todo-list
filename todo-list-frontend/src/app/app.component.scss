@@ -13,3 +13,8 @@ input[type=text] {
   margin: 8px 0 0;
   box-sizing: border-box;
 }
+
+.disabled {
+  pointer-events: none;
+  opacity: 0.5; 
+}

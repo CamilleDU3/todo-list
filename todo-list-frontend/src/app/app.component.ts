@@ -2,7 +2,7 @@ import {Component} from '@angular/core';
 import {Todo, TodoService} from "./todo.service";
 import {Observable} from "rxjs";
 import { FormControl } from '@angular/forms';
-import { debounce, debounceTime, distinctUntilChanged, finalize, map, startWith, switchMap, tap } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, finalize, map, startWith, switchMap, tap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-root',
@@ -16,7 +16,13 @@ import { debounce, debounceTime, distinctUntilChanged, finalize, map, startWith,
       <label for="search">Search...</label>
       <input id="search" type="text" [formControl]="searchControl">
       <app-progress-bar *ngIf="loadingOngoing"></app-progress-bar>
-      <app-todo-item *ngFor="let todo of filteredTodos$ | async" [item]="todo"></app-todo-item>
+      <div 
+        *ngFor="let todo of filteredTodos$ | async"
+        [class.disabled]="todo.disabled"
+        (click)="!todo.disabled && removeTodo(todo)"
+      >
+        <app-todo-item [item]="todo"></app-todo-item>
+      </div>
     </div>
   `,
   styleUrls: ['app.component.scss']
@@ -29,7 +35,7 @@ export class AppComponent {
   loadingOngoing: boolean = true;
   searchControl = new FormControl('');
 
-  constructor(todoService: TodoService) {
+  constructor(private todoService: TodoService) {
     this.todos$ = todoService.getAll()
     this.filteredTodos$ = this.todos$
   }
@@ -49,6 +55,14 @@ export class AppComponent {
           )
       })
     )
+  }
 
+  removeTodo(todo: Todo){
+    console.log(todo.task)
+    todo.disabled = true;
+    this.todoService.remove(todo.id).subscribe({
+      error: () => todo.disabled = false,
+      complete: () => this.filteredTodos$ = this.todoService.getAll()
+    })
   }
 }
