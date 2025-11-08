@@ -3,7 +3,7 @@ import {BrowserModule} from '@angular/platform-browser';
 
 import {AppComponent} from './app.component';
 import {TodoItemComponent} from './todo-item/todo-item.component';
-import {FormsModule} from "@angular/forms";
+import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {ProgressBarComponent} from './progress-bar/progress-bar.component';
 
 @NgModule({
@@ -14,7 +14,8 @@ import {ProgressBarComponent} from './progress-bar/progress-bar.component';
   ],
     imports: [
         BrowserModule,
-        FormsModule
+        //FormsModule
+        ReactiveFormsModule,
     ],
   providers: [],
   bootstrap: [AppComponent]

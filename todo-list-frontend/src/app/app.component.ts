@@ -14,9 +14,9 @@ import { debounce, debounceTime, distinctUntilChanged, finalize, map, startWith,
     </div>
     <div class="list">
       <label for="search">Search...</label>
-      <input id="search" type="text">
+      <input id="search" type="text" [formControl]="searchControl">
       <app-progress-bar *ngIf="loadingOngoing"></app-progress-bar>
-      <app-todo-item *ngFor="let todo of todos$ | async" [item]="todo"></app-todo-item>
+      <app-todo-item *ngFor="let todo of filteredTodos$ | async" [item]="todo"></app-todo-item>
     </div>
   `,
   styleUrls: ['app.component.scss']
@@ -24,13 +24,31 @@ import { debounce, debounceTime, distinctUntilChanged, finalize, map, startWith,
 export class AppComponent {
 
   readonly todos$: Observable<Todo[]>;
-  
+  filteredTodos$: Observable<Todo[]>;
+
   loadingOngoing: boolean = true;
+  searchControl = new FormControl('');
 
   constructor(todoService: TodoService) {
     this.todos$ = todoService.getAll()
-    this.todos$.subscribe(() => {
-      this.loadingOngoing = false
-    })
+    this.filteredTodos$ = this.todos$
+  }
+
+  ngOnInit(){
+    this.filteredTodos$ = this.searchControl.valueChanges.pipe(
+      startWith(''),
+      debounceTime(300),
+      distinctUntilChanged(),
+      tap(() => {
+        this.loadingOngoing = true;
+      }),
+      switchMap((query) => {
+        return this.todos$.pipe(
+            map(todos => todos.filter(todo => todo.task.toLowerCase().includes(query))),
+            finalize(() => {this.loadingOngoing = false;}),
+          )
+      })
+    )
+
   }
 }
